@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quel·le amoureux·se êtes-vous ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink: #C94F76;
+    --pink-light: #F9EEF3;
+    --pink-mid: #E8B0C5;
+    --pink-dark: #7A1F42;
+    --cream: #FDF8F4;
+    --ink: #1C1018;
+    --ink-mid: #5A3F50;
+    --ink-light: #9B7A89;
+    --border: rgba(180, 120, 150, 0.2);
+    --border-strong: rgba(180, 120, 150, 0.4);
+    --green: #2E7D5E;
+    --green-light: #EAF5EE;
+    --blue: #1C5FA8;
+    --blue-light: #EAF1FB;
+    --red: #B83030;
+    --red-light: #FBF0F0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Décoration de fond */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,79,118,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,79,118,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 680px;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 56px 0 32px;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: var(--pink);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 7vw, 58px);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--pink);
+  }
+
+  header p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-mid);
+    max-width: 480px;
+    margin: 0 auto 32px;
+  }
+
+  /* Divider décoratif */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--pink-mid);
+  }
+
+  /* ── BADGES PROFILS ── */
+  .profile-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 400;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    color: var(--ink-mid);
+    background: white;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── BOUTON START ── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--pink);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 15px 36px;
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: #B03D65; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── QUIZ ── */
+  .quiz-container {
+    padding-bottom: 60px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Barre de progression */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--ink-light);
+    text-transform: uppercase;
+  }
+  .progress-count {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--ink-mid);
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 3px;
+    background: var(--pink);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* Question */
+  .question-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(19px, 3.5vw, 24px);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-mid);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    line-height: 1.5;
+  }
+  .option-btn:hover {
+    border-color: var(--pink);
+    background: var(--pink-light);
+    color: var(--ink);
+  }
+  .option-btn.selected {
+    border-color: var(--pink);
+    background: var(--pink-light);
+    color: var(--pink-dark);
+    font-weight: 500;
+  }
+  .option-btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+  .option-btn.selected:disabled { opacity: 1; }
+
+  /* Explication */
+  .explanation-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--pink);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-mid);
+    margin-bottom: 20px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .explanation-box::before {
+    content: '✦ ';
+    color: var(--pink);
+    font-size: 10px;
+  }
+
+  /* Bouton suivant */
+  .btn-next {
+    background: var(--ink);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .btn-next:hover { background: #3A2030; transform: translateY(-1px); }
+
+  /* ── RÉSULTATS ── */
+  .result-header {
+    text-align: center;
+    padding: 40px 0 32px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .result-emoji {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+
+  .result-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pink);
+    background: var(--pink-light);
+    border-radius: 99px;
+    padding: 5px 14px;
+    margin-bottom: 12px;
+  }
+
+  .result-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .result-pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--ink-light);
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-mid);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* Section résultats */
+  .result-section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+  }
+
+  /* Barres de répartition */
+  .bar-item { margin-bottom: 18px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .bar-name {
+    font-size: 13px;
+    color: var(--ink-mid);
+    font-weight: 400;
+  }
+  .bar-name span { margin-right: 6px; }
+  .bar-pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .bar-track {
+    height: 6px;
+    background: #F0E8EC;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 6px;
+    border-radius: 99px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* Traits */
+  .trait-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  .trait-item:first-of-type { border-top: none; }
+  .trait-icon {
+    font-size: 14px;
+    color: var(--pink);
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 16px;
+    text-align: center;
+  }
+  .trait-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-mid);
+  }
+
+  /* Bouton recommencer */
+  .btn-restart {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+  }
+  .btn-restart:hover { background: var(--pink-light); color: var(--pink-dark); border-color: var(--pink-mid); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 0 48px;
+    font-size: 12px;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 480px) {
+    .question-card { padding: 24px 20px; }
+    .result-section { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── INTRO ── -->
+  <div class="screen active" id="screen-intro">
+    <header>
+      <p class="header-eyebrow">Quiz de personnalité</p>
+      <h1>Quel·le <em>amoureux·se</em><br>êtes-vous ?</h1>
+      <p>18 questions pour explorer votre profil sentimental en profondeur. Répondez instinctivement — il n'y a pas de bonne ou de mauvaise réponse.</p>
+      <div class="profile-badges">
+        <span class="badge">🫂 Fusionnel·le</span>
+        <span class="badge">🔥 Passionné·e</span>
+        <span class="badge">🌿 Indépendant·e</span>
+        <span class="badge">⚖️ Équilibré·e</span>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">
+        Découvrir mon profil
+        <span>→</span>
+      </button>
+    </header>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div class="screen quiz-container" id="screen-quiz">
+    <div style="padding-top: 48px;">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span class="progress-label">Progression</span>
+          <span class="progress-count" id="q-count">1 / 18</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <p class="question-text" id="q-text"></p>
+        <div class="options" id="q-options"></div>
+      </div>
+
+      <div class="explanation-box" id="q-explanation"></div>
+      <button class="btn-next" id="next-btn" onclick="nextQuestion()">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- ── RÉSULTATS ── -->
+  <div class="screen" id="screen-result">
+    <div id="result-content"></div>
+    <button class="btn-restart" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+    <div style="height: 48px;"></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="divider"><div class="divider-dot"></div><div class="divider-dot"></div><div class="divider-dot"></div></div>
+  Quiz de personnalité amoureuse · À partager librement
+</footer>
+
+<script>
+const QUESTIONS = [
+  {
+    text: "Après une première belle soirée, vous…",
+    options: [
+      { text: "Attendez patiemment qu'on vous recontacte", profile: "independant" },
+      { text: "Envoyez un message dès le lendemain matin", profile: "fusionnel" },
+      { text: "Analysez chaque détail de la soirée en boucle", profile: "passionné" },
+      { text: "Proposez une prochaine sortie avec une idée concrète", profile: "équilibré" }
+    ],
+    explanation: "La façon dont on réagit après une première rencontre révèle notre rapport à l'attente, à la vulnérabilité et au désir de contrôle émotionnel."
+  },
+  {
+    text: "Dans une relation, ce qui vous manquerait le plus si elle s'arrêtait, c'est…",
+    options: [
+      { text: "Le sentiment d'être compris(e) vraiment", profile: "fusionnel" },
+      { text: "La liberté d'avoir quelqu'un sur qui compter sans dépendre", profile: "équilibré" },
+      { text: "L'intensité des émotions partagées", profile: "passionné" },
+      { text: "Votre espace personnel et votre routine", profile: "independant" }
+    ],
+    explanation: "Ce qu'on craint de perdre en amour reflète ce qu'on valorise le plus : sécurité, intensité, liberté ou réciprocité."
+  },
+  {
+    text: "Une dispute éclate. Votre premier réflexe est de…",
+    options: [
+      { text: "Vous retirer pour souffler, puis revenir quand c'est calme", profile: "independant" },
+      { text: "Vider votre sac immédiatement, même si c'est intense", profile: "passionné" },
+      { text: "Chercher une explication et vouloir tout régler sur le moment", profile: "fusionnel" },
+      { text: "Écouter calmement avant de proposer un compromis", profile: "équilibré" }
+    ],
+    explanation: "Le style de gestion des conflits est l'un des meilleurs indicateurs du profil amoureux — il révèle la tolérance à l'inconfort émotionnel."
+  },
+  {
+    text: "Votre idéal pour un week-end en amoureux, c'est…",
+    options: [
+      { text: "Un voyage surprise spontané, même imparfait", profile: "passionné" },
+      { text: "Un plan bien préparé avec des moments rien que pour vous deux", profile: "fusionnel" },
+      { text: "Chacun fait ce qu'il aime, on se retrouve le soir", profile: "independant" },
+      { text: "Une activité ensemble + du temps libre individuel", profile: "équilibré" }
+    ],
+    explanation: "L'idéal de couple au quotidien traduit le besoin de proximité, de liberté ou d'alternance des deux."
+  },
+  {
+    text: "Quand votre partenaire est distant(e) sans raison apparente…",
+    options: [
+      { text: "Vous attendez calmement, ça s'arrangera", profile: "independant" },
+      { text: "Vous ressentez une anxiété et cherchez à comprendre vite", profile: "fusionnel" },
+      { text: "Vous dramatisez un peu, mais ça passe vite", profile: "passionné" },
+      { text: "Vous lui proposez d'en parler quand il/elle est prêt(e)", profile: "équilibré" }
+    ],
+    explanation: "La réaction à la distance de l'autre révèle notre niveau d'anxiété d'attachement et notre besoin de réassurance émotionnelle."
+  },
+  {
+    text: "Pour vous, l'amour sans…, ça ne fonctionne pas.",
+    options: [
+      { text: "Passion et désir intense", profile: "passionné" },
+      { text: "Complicité et fusion émotionnelle", profile: "fusionnel" },
+      { text: "Respect de l'espace de chacun", profile: "independant" },
+      { text: "Confiance et projet commun", profile: "équilibré" }
+    ],
+    explanation: "Ce qu'on considère comme l'essence de l'amour dit beaucoup sur nos attentes fondamentales et notre vision du couple idéal."
+  },
+  {
+    text: "Comment réagissez-vous quand votre partenaire a des passions que vous ne partagez pas ?",
+    options: [
+      { text: "Vous essayez d'y participer pour être plus proche", profile: "fusionnel" },
+      { text: "Vous trouvez ça super — vous avez aussi les vôtres", profile: "independant" },
+      { text: "Vous aimez qu'il/elle vous les fasse découvrir", profile: "équilibré" },
+      { text: "Ça vous rend un peu jaloux·se de ce temps non partagé", profile: "passionné" }
+    ],
+    explanation: "La façon dont on accueille les centres d'intérêt de l'autre révèle notre besoin de fusion, d'indépendance ou de découverte commune."
+  },
+  {
+    text: "Quand vous êtes amoureux·se, votre entourage le remarque parce que…",
+    options: [
+      { text: "Vous rayonnez et parlez souvent de l'autre", profile: "fusionnel" },
+      { text: "Vous semblez plus serein(e) et ancré(e)", profile: "équilibré" },
+      { text: "Vous êtes plus intense, parfois dans les nuages", profile: "passionné" },
+      { text: "Finalement, pas grand chose ne change", profile: "independant" }
+    ],
+    explanation: "L'impact de l'amour sur notre comportement social reflète à quel point on laisse l'autre modifier notre centre de gravité émotionnel."
+  },
+  {
+    text: "Dans un couple, la jalousie, c'est pour vous…",
+    options: [
+      { text: "Une preuve d'amour, ça rassure un peu", profile: "fusionnel" },
+      { text: "Quelque chose d'inutile, vous faites confiance ou non", profile: "independant" },
+      { text: "Difficile à contrôler quand ça monte", profile: "passionné" },
+      { text: "Un signal à analyser et à communiquer", profile: "équilibré" }
+    ],
+    explanation: "Le rapport à la jalousie révèle la nature du lien affectif : besoin de possession, confiance innée, intensité émotionnelle ou maturité relationnelle."
+  },
+  {
+    text: "Si votre partenaire a besoin de soirées seul(e) régulièrement, vous…",
+    options: [
+      { text: "Comprenez, mais vous sentez un peu mis(e) de côté", profile: "fusionnel" },
+      { text: "Trouvez ça sain et en profitez pour vous aussi", profile: "independant" },
+      { text: "Acceptez mais ça vous questionne sur le couple", profile: "passionné" },
+      { text: "Encouragez, c'est important pour chacun", profile: "équilibré" }
+    ],
+    explanation: "La façon dont on vit le temps séparé de l'autre est un indicateur fort du style d'attachement — anxieux, évitant ou sécure."
+  },
+  {
+    text: "Quelle phrase vous ressemble le plus en amour ?",
+    options: [
+      { text: "« Je veux tout partager avec toi »", profile: "fusionnel" },
+      { text: "« Je t'aime, mais je reste moi »", profile: "independant" },
+      { text: "« Quand c'est fort, c'est vrai »", profile: "passionné" },
+      { text: "« On construit quelque chose ensemble »", profile: "équilibré" }
+    ],
+    explanation: "Les phrases qu'on s'approprie instinctivement résument souvent notre philosophie amoureuse profonde."
+  },
+  {
+    text: "Comment vivez-vous les grandes déclarations d'amour ?",
+    options: [
+      { text: "Vous adorez ça — ça vous touche profondément", profile: "fusionnel" },
+      { text: "Ça vous met un peu mal à l'aise, vous préférez les actes", profile: "independant" },
+      { text: "Vous les vivez avec une intensité émotionnelle forte", profile: "passionné" },
+      { text: "Ça vous touche si c'est sincère et au bon moment", profile: "équilibré" }
+    ],
+    explanation: "Notre rapport aux déclarations dit beaucoup sur notre besoin de validation émotionnelle et notre confort avec la vulnérabilité."
+  },
+  {
+    text: "Quand une relation se termine, vous…",
+    options: [
+      { text: "Avez du mal à vous détacher, restez longtemps affecté(e)", profile: "fusionnel" },
+      { text: "Récupérez assez vite en vous recentrant sur vous", profile: "independant" },
+      { text: "Vivez ça très intensément, mais passez à autre chose vite", profile: "passionné" },
+      { text: "Prenez le temps de comprendre avant d'avancer", profile: "équilibré" }
+    ],
+    explanation: "La façon de traverser une rupture révèle notre rapport à l'attachement, à la perte et à la résilience affective."
+  },
+  {
+    text: "Pour vous, séduire c'est avant tout…",
+    options: [
+      { text: "Créer une connexion émotionnelle profonde", profile: "fusionnel" },
+      { text: "Rester mystérieux·se et laisser venir", profile: "independant" },
+      { text: "Tout mettre en œuvre — regard, geste, parole", profile: "passionné" },
+      { text: "Être authentique et montrer ce qu'on vaut vraiment", profile: "équilibré" }
+    ],
+    explanation: "Le style de séduction reflète la façon dont on veut être perçu(e) et ce qu'on cherche à déclencher chez l'autre."
+  },
+  {
+    text: "Dans le quotidien, votre langage de l'amour c'est plutôt…",
+    options: [
+      { text: "Les mots doux et les messages fréquents", profile: "fusionnel" },
+      { text: "Les gestes concrets, les petites attentions", profile: "équilibré" },
+      { text: "Le contact physique et la présence intense", profile: "passionné" },
+      { text: "Donner de l'espace et respecter l'autre", profile: "independant" }
+    ],
+    explanation: "Les langages de l'amour révèlent comment on exprime et reçoit l'affection — et ce qui nous comble vraiment."
+  },
+  {
+    text: "Quand vous imaginez le couple idéal, vous voyez…",
+    options: [
+      { text: "Deux personnes qui ne se lassent jamais l'une de l'autre", profile: "fusionnel" },
+      { text: "Deux individus libres qui choisissent de rester ensemble", profile: "independant" },
+      { text: "Une histoire qui fait battre le cœur même après des années", profile: "passionné" },
+      { text: "Un équilibre entre complicité, projets et liberté", profile: "équilibré" }
+    ],
+    explanation: "L'image du couple idéal est souvent le miroir de notre vision de l'amour — et des compromis qu'on est prêt(e) ou non à accepter."
+  },
+  {
+    text: "Si votre partenaire vous reproche de ne pas être assez présent(e), vous…",
+    options: [
+      { text: "Vous en voulez et faites des efforts immédiats", profile: "fusionnel" },
+      { text: "Expliquez que vous avez besoin d'espace, ce n'est pas un manque d'amour", profile: "independant" },
+      { text: "Réagissez vivement, puis vous réconciliez passionnément", profile: "passionné" },
+      { text: "Écoutez, reconnaissez et cherchez un ajustement ensemble", profile: "équilibré" }
+    ],
+    explanation: "La réaction à la critique amoureuse révèle notre capacité à la remise en question, à la défense de soi et à l'ajustement relationnel."
+  },
+  {
+    text: "En fin de compte, l'amour pour vous c'est…",
+    options: [
+      { text: "Un espace sûr où se sentir totalement soi", profile: "fusionnel" },
+      { text: "Une force qui ne doit pas vous faire perdre votre identité", profile: "independant" },
+      { text: "Quelque chose de rare et de précieux qu'on ne contrôle pas", profile: "passionné" },
+      { text: "Un choix quotidien autant qu'un sentiment", profile: "équilibré" }
+    ],
+    explanation: "La définition personnelle de l'amour synthétise toute une vision du monde relationnel — et c'est souvent la question la plus révélatrice."
+  }
+];
+
+const PROFILES = {
+  fusionnel: {
+    label: "L'amoureux·se fusionnel·le",
+    emoji: "🫂",
+    color: "#C94F76",
+    description: "Pour vous, l'amour c'est une union profonde et totale. Vous donnez énormément — votre temps, votre énergie, vos émotions — et vous attendez autant en retour. Vous êtes attentionné(e), présent(e), et vous avez besoin de sentir que le lien est fort, réciproque et bien vivant. Votre grand défi : apprendre à vous aimer autant que vous aimez l'autre.",
+    traits: [
+      { icon: "♥", text: "Grande capacité à vous investir émotionnellement — partenaire très attentionné(e)" },
+      { icon: "⚡", text: "Sensible aux signaux d'éloignement — le silence ou la distance peut vite vous angoisser" },
+      { icon: "✦", text: "Partenaire idéal : quelqu'un de sécurisant qui apprécie la proximité et le partage" }
+    ]
+  },
+  passionné: {
+    label: "L'amoureux·se passionné·e",
+    emoji: "🔥",
+    color: "#C04040",
+    description: "L'amour pour vous doit être vibrant, intense, presque romanesque. Vous aimez avec tout votre être — les hauts sont sublimes, les bas parfois douloureux. Vous avez une vie émotionnelle très riche et une présence magnétique. Votre grand défi : distinguer l'intensité de l'instabilité, et apprendre que la profondeur peut aussi être douce.",
+    traits: [
+      { icon: "✦", text: "Magnétisme naturel et capacité à créer des moments et des souvenirs inoubliables" },
+      { icon: "⚡", text: "Tendance aux montagnes russes émotionnelles — les hauts comme les bas sont amplifiés" },
+      { icon: "♥", text: "Partenaire idéal : quelqu'un qui accepte l'intensité sans en avoir peur, et qui la nourrit" }
+    ]
+  },
+  independant: {
+    label: "L'amoureux·se indépendant·e",
+    emoji: "🌿",
+    color: "#2E7D5E",
+    description: "Vous aimez profondément, mais sans perdre votre centre. L'espace, la liberté et le respect de soi sont non-négociables. Vous n'avez pas besoin de l'autre pour être entier(e) — mais vous choisissez de l'avoir dans votre vie, et c'est une force. Votre grand défi : ouvrir la porte à plus de vulnérabilité, et laisser l'autre vraiment vous voir.",
+    traits: [
+      { icon: "✦", text: "Grande stabilité émotionnelle — vous ne perdez pas pied en amour, même dans les crises" },
+      { icon: "⚡", text: "Peut sembler distant(e) ou froid(e) ; la vraie intimité demande un effort conscient" },
+      { icon: "♥", text: "Partenaire idéal : quelqu'un de confiant qui n'a pas besoin d'être rassuré constamment" }
+    ]
+  },
+  équilibré: {
+    label: "L'amoureux·se équilibré·e",
+    emoji: "⚖️",
+    color: "#1C5FA8",
+    description: "Vous avez une vision mature et saine de l'amour. Vous savez donner sans vous perdre, être proche sans suffoquer. Vous cherchez un partenaire — pas une béquille, ni une fuite. Votre grand défi : accepter que l'amour soit parfois imparfait, imprévu, et que la raison ne doit pas toujours avoir le dernier mot.",
+    traits: [
+      { icon: "✦", text: "Excellent(e) communicant(e), sens naturel de l'écoute et du compromis" },
+      { icon: "⚡", text: "Peut parfois sembler trop raisonnable là où l'autre attend plus de spontanéité" },
+      { icon: "♥", text: "Partenaire idéal : quelqu'un de mature, cherchant aussi une relation saine et durable" }
+    ]
+  }
+};
+
+let currentQ = 0;
+let scores = { fusionnel: 0, passionné: 0, independant: 0, équilibré: 0 };
+let answered = false;
+
+function startQuiz() {
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  answered = false;
+
+  document.getElementById('q-count').textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress-fill').style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-explanation').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(opt.profile, btn, opts, q.explanation);
+    opts.appendChild(btn);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOption(profile, selectedBtn, container, explanation) {
+  if (answered) return;
+  answered = true;
+  scores[profile]++;
+
+  selectedBtn.classList.add('selected');
+  container.querySelectorAll('.option-btn').forEach(btn => { btn.disabled = true; });
+
+  const expBox = document.getElementById('q-explanation');
+  expBox.textContent = explanation;
+  expBox.style.display = 'block';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = currentQ === QUESTIONS.length - 1 ? 'Voir mes résultats →' : 'Continuer →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const [topProfile] = sorted[0];
+  const profile = PROFILES[topProfile];
+  const pct = Math.round((scores[topProfile] / total) * 100);
+
+  let html = `
+    <div class="result-header">
+      <span class="result-emoji">${profile.emoji}</span>
+      <span class="result-tag">Votre profil dominant</span>
+      <h2 class="result-title">${profile.label}</h2>
+      <span class="result-pct">${pct}% de correspondance</span>
+      <p class="result-desc">${profile.description}</p>
+    </div>
+    <div class="divider"><div class="divider-dot"></div></div>
+
+    <div class="result-section">
+      <p class="section-label">Répartition de vos réponses</p>
+  `;
+
+  sorted.forEach(([key, val]) => {
+    const p = PROFILES[key];
+    const barPct = Math.round((val / total) * 100);
+    html += `
+      <div class="bar-item">
+        <div class="bar-meta">
+          <span class="bar-name"><span>${p.emoji}</span>${p.label}</span>
+          <span class="bar-pct">${barPct}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:${p.color}" data-pct="${barPct}"></div>
+        </div>
+      </div>`;
+  });
+
+  html += `</div>
+    <div class="result-section">
+      <p class="section-label">Vos points forts &amp; défis</p>
+  `;
+
+  profile.traits.forEach(t => {
+    html += `
+      <div class="trait-item">
+        <span class="trait-icon">${t.icon}</span>
+        <span class="trait-text">${t.text}</span>
+      </div>`;
+  });
+
+  html += `</div>`;
+
+  document.getElementById('result-content').innerHTML = html;
+
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 200);
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  scores = { fusionnel: 0, passionné: 0, independant: 0, équilibré: 0 };
+  answered = false;
+  document.getElementById('screen-result').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
